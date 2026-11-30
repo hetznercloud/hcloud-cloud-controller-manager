@@ -2115,17 +2115,6 @@ func TestLoadBalancerOps_ReconcileHCLBServices(t *testing.T) {
 					}).
 					Return(hcloud.CertificateCreateResult{Certificate: cert}, nil, nil).Once()
 
-				tt.fx.CertClient.
-					On(
-						"AllWithOpts",
-						mock.Anything,
-						hcloud.CertificateListOpts{
-							ListOpts: hcloud.ListOpts{
-								LabelSelector: fmt.Sprintf("%s=%s", lbspec.LabelServiceUID, tt.serviceUID),
-							},
-						}).
-					Return([]*hcloud.Certificate{cert}, nil).Once()
-
 				opts := hcloud.LoadBalancerAddServiceOpts{
 					Protocol:        hcloud.LoadBalancerServiceProtocolTCP,
 					ListenPort:      new(443),
@@ -2272,8 +2261,8 @@ func TestLoadBalancerOps_ReconcileHCLBServices_OwnedCertificate(t *testing.T) {
 			initial: []*hcloud.Certificate{cert},
 		},
 		{
-			name:   "create missing certificate",
-			create: true, lookupAgain: true, final: []*hcloud.Certificate{cert},
+			name:   "reuse newly created certificate across ports without another lookup",
+			create: true,
 		},
 		{
 			name:   "reuse concurrently created certificate",
@@ -2294,14 +2283,6 @@ func TestLoadBalancerOps_ReconcileHCLBServices_OwnedCertificate(t *testing.T) {
 		{
 			name:   "action failure stops reconciliation",
 			create: true, waitErr: waitErr, wantErr: waitErr,
-		},
-		{
-			name:   "lookup failure after creation",
-			create: true, lookupAgain: true, finalErr: lookupErr, wantErr: lookupErr,
-		},
-		{
-			name:   "certificate missing after creation",
-			create: true, lookupAgain: true, wantErr: hcops.ErrNotFound,
 		},
 		{
 			name:   "lookup failure after conflict",

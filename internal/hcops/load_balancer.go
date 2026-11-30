@@ -931,13 +931,17 @@ func (l *LoadBalancerOps) reconcileOwnedCertificate(
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
-	err = l.CertOps.CreateManagedCertificate(ctx, spec.OwnedCertificate.CreateOpts())
-	if err != nil && !errors.Is(err, ErrAlreadyExists) {
+	// storing returned certificate in cert
+	cert, err = l.CertOps.CreateManagedCertificate(ctx, spec.OwnedCertificate.CreateOpts())
+	if err == nil {
+		return cert, nil
+	}
+	if !errors.Is(err, ErrAlreadyExists) {
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
-	// Resolve by ownership label after creation, including when another reconciliation
-	// created the certificate first. A name conflict alone does not establish ownership.
+	// Another reconciliation may have created the certificate first.
+	// Resolve by the ownership label because a name conflict alone does not establish ownership.
 	cert, err = l.CertOps.GetCertificateByLabel(ctx, label)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
