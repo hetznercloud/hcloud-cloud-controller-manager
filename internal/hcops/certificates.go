@@ -55,28 +55,27 @@ func (co *CertificateOps) GetCertificateByLabel(ctx context.Context, label strin
 	return certs[0], nil
 }
 
-// CreateManagedCertificate creates the managed certificate described by opts.
-//
-// CreateManagedCertificate returns a wrapped ErrAlreadyExists if the
-// certificate already exists.
+// CreateManagedCertificate creates the managed certificate described by opts, also returns it after creation
+// CreateManagedCertificate returns a wrapped ErrAlreadyExists if the certificate already exists.
 func (co *CertificateOps) CreateManagedCertificate(
 	ctx context.Context, opts hcloud.CertificateCreateOpts,
-) error {
+) (*hcloud.Certificate, error) {
 	const op = "hcops/CertificateOps.CreateManagedCertificate"
 	metrics.OperationCalled.WithLabelValues(op).Inc()
 
 	result, _, err := co.CertClient.CreateCertificate(ctx, opts)
 	if hcloud.IsError(err, hcloud.ErrorCodeUniquenessError) {
-		return fmt.Errorf("%s: %w", op, ErrAlreadyExists)
+		return nil, fmt.Errorf("%s: %w", op, ErrAlreadyExists)
 	}
 	if err != nil {
-		return fmt.Errorf("%s: %w", op, withInvalidInputFields(err))
+		return nil, fmt.Errorf("%s: %w", op, withInvalidInputFields(err))
 	}
 
 	err = co.ActionClient.WaitFor(ctx, result.Action)
 	if err != nil {
-		return fmt.Errorf("%s: %w", op, err)
+		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
-	return nil
+	// returning saved certificate
+	return result.Certificate, nil
 }
