@@ -63,7 +63,7 @@ repos:
         entry: prettier --write --ignore-unknown
         language: node
         types_or: [markdown, yaml]
-        additional_dependencies: [prettier@3.10.1]
+        additional_dependencies: [prettier@3.10.2]
 
   - repo: local
     hooks:
