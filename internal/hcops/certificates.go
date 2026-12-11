@@ -55,7 +55,7 @@ func (co *CertificateOps) GetCertificateByLabel(ctx context.Context, label strin
 	return certs[0], nil
 }
 
-// CreateManagedCertificate creates the managed certificate described by opts, also returns it after creation
+// CreateManagedCertificate creates and returns the managed certificate described by opts.
 // CreateManagedCertificate returns a wrapped ErrAlreadyExists if the certificate already exists.
 func (co *CertificateOps) CreateManagedCertificate(
 	ctx context.Context, opts hcloud.CertificateCreateOpts,
@@ -76,6 +76,5 @@ func (co *CertificateOps) CreateManagedCertificate(
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
-	// returning saved certificate
 	return result.Certificate, nil
 }

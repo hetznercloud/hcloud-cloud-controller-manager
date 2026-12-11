@@ -931,7 +931,6 @@ func (l *LoadBalancerOps) reconcileOwnedCertificate(
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
-	// storing returned certificate in cert
 	cert, err = l.CertOps.CreateManagedCertificate(ctx, spec.OwnedCertificate.CreateOpts())
 	if err == nil {
 		return cert, nil
