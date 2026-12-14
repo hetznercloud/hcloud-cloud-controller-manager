@@ -148,8 +148,9 @@ func TestCertificateOps_CreateManagedCertificate(t *testing.T) {
 					Return(nil, nil, errors.New("test error"))
 			},
 			Perform: func(t *testing.T, tt *certificateOpsTestCase) {
-				err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
+				cert, err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
 				assert.Error(t, err)
+				assert.Nil(t, cert)
 				assert.True(t, strings.HasSuffix(err.Error(), "test error"))
 			},
 		},
@@ -162,22 +163,41 @@ func TestCertificateOps_CreateManagedCertificate(t *testing.T) {
 					Return(nil, nil, err)
 			},
 			Perform: func(t *testing.T, tt *certificateOpsTestCase) {
-				err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
+				cert, err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
 				assert.ErrorIs(t, err, hcops.ErrAlreadyExists)
+				assert.Nil(t, cert)
 			},
 		},
 		{
-			Name: "certificate creation successful",
+			Name:      "certificate creation action fails",
+			ClientErr: errors.New("action failed"),
 			Mock: func(_ *testing.T, tt *certificateOpsTestCase) {
 				res := hcloud.CertificateCreateResult{Certificate: &hcloud.Certificate{ID: 1}, Action: &hcloud.Action{ID: 2}}
+				tt.CertClient.
+					On("CreateCertificate", tt.Ctx, managedCertificateOpts).
+					Return(res, nil, nil)
+				tt.ActionClient.On("WaitFor", tt.Ctx, &hcloud.Action{ID: 2}).Return(tt.ClientErr)
+			},
+			Perform: func(t *testing.T, tt *certificateOpsTestCase) {
+				cert, err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
+				assert.ErrorIs(t, err, tt.ClientErr)
+				assert.Nil(t, cert)
+			},
+		},
+		{
+			Name:        "certificate creation successful",
+			Certificate: &hcloud.Certificate{ID: 1},
+			Mock: func(_ *testing.T, tt *certificateOpsTestCase) {
+				res := hcloud.CertificateCreateResult{Certificate: tt.Certificate, Action: &hcloud.Action{ID: 2}}
 				tt.CertClient.
 					On("CreateCertificate", tt.Ctx, managedCertificateOpts).
 					Return(res, nil, nil)
 				tt.ActionClient.On("WaitFor", tt.Ctx, &hcloud.Action{ID: 2}).Return(nil)
 			},
 			Perform: func(t *testing.T, tt *certificateOpsTestCase) {
-				err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
+				cert, err := tt.CertOps.CreateManagedCertificate(tt.Ctx, managedCertificateOpts)
 				assert.NoError(t, err)
+				assert.Same(t, tt.Certificate, cert)
 			},
 		},
 	}
