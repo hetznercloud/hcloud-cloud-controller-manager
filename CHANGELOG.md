@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.39.4](https://github.com/hetznercloud/hcloud-cloud-controller-manager/releases/tag/v1.39.4)
+
+[Compare to previous version](https://github.com/hetznercloud/hcloud-cloud-controller-manager/compare/v1.39.3...v1.39.4)
+
+### Bug Fixes
+
+- avoid redundant managed certificate creation (#1424) ([f3c66bd](https://github.com/hetznercloud/hcloud-cloud-controller-manager/commit/f3c66bd5a911f0c72fe1f6b1e5959d0bd655bb5c))
+
 ## [v1.39.3](https://github.com/hetznercloud/hcloud-cloud-controller-manager/releases/tag/v1.39.3)
 
 [Compare to previous version](https://github.com/hetznercloud/hcloud-cloud-controller-manager/compare/v1.39.2...v1.39.3)
