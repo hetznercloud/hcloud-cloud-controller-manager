@@ -92,6 +92,7 @@ linters:
         path: internal/config/load_balancer_envs.go
       - linters:
           - errcheck
+          - errchkjson
           - gosec
         path: (_test\.go|testing\.go|testsupport|e2etests)
       - linters:
